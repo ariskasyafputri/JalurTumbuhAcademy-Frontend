@@ -14,6 +14,8 @@ export default function ProgramDetailModal({ program, onClose, onRegister }: Pro
   const customDetail = PROGRAM_DETAILS[program.name];
   const description = customDetail?.description || program.description;
   const syllabus = customDetail?.syllabus;
+  const corporateTotal =
+    program.price_per_hour != null ? program.price_per_hour * program.duration_hours : null;
 
   return (
     <div
@@ -64,7 +66,7 @@ export default function ProgramDetailModal({ program, onClose, onRegister }: Pro
             )}
           </div>
 
-          {/* Info Durasi & Biaya (Dari Database) */}
+          {/* Info Durasi & Biaya */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Durasi</p>
@@ -81,13 +83,9 @@ export default function ProgramDetailModal({ program, onClose, onRegister }: Pro
             </div>
 
             <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Biaya</p>
               {program.type === 'corporate' ? (
                 <div className="mt-1">
-                  <p className="text-base font-extrabold text-brand-blue">{rp(program.price_per_hour)} / jam</p>
-                  <p className="text-[11px] text-slate-500">
-                    Estimasi per kelas: {rp(program.price_per_hour != null ? program.price_per_hour * program.duration_hours : null)}
-                  </p>
+                  <p className="text-base font-extrabold text-brand-blue">{rp(corporateTotal)}</p>
                 </div>
               ) : (
                 <div className="mt-1 space-y-0.5 text-xs">
