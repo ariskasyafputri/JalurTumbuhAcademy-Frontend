@@ -16,9 +16,7 @@ const gmailComposeLink = (reg: Registration) => {
 
 function renderProgramPrice(r: Registration) {
   if (r.program_type === 'corporate') {
-    const total =
-      r.estimated_total ??
-      (r.price_per_hour != null && r.duration_hours != null ? r.price_per_hour * r.duration_hours : r.price_per_hour);
+    const total = r.estimated_total ?? r.price_per_hour;
     return <span className="font-semibold text-slate-800">{rp(total)}</span>;
   }
 
