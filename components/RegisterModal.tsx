@@ -1,9 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Send, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, CheckCircle2, Lock, Send, X } from 'lucide-react';
 import { api, errMsg } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { rp, typeLabel } from '@/lib/format';
-import { Program } from '@/lib/types';
+import { LearnMode, Program } from '@/lib/types';
+import PublicLoginModal from './PublicLoginModal';
 
 interface Props {
   programs: Program[];
@@ -24,13 +26,13 @@ const REFERRAL_SOURCES = [
 
 export default function RegisterModal({ programs, initialProgramId, onClose }: Props) {
   const [programId, setProgramId] = useState<string>(initialProgramId ? String(initialProgramId) : '');
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [mode, setMode] = useState<LearnMode | ''>('');
+  const { user, profile, loading: authLoading } = useAuth();
+  // Nomor WA hanya bisa diisi manual kalau akun belum punya nomor di profil Jalur Tumbuh
+  const [manualPhone, setManualPhone] = useState('');
   const [referralSource, setReferralSource] = useState('');
   const [otherSource, setOtherSource] = useState('');
   const [notes, setNotes] = useState('');
-  const [website, setWebsite] = useState(''); // honeypot, disembunyikan dari pengguna
   const [loading, setLoading] = useState(false);
   const [popupMessage, setPopupMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -39,40 +41,41 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
   const corporate = programs.filter((p) => p.type === 'corporate');
   const bootcamp = programs.filter((p) => p.type === 'bootcamp');
 
-  const estimate =
-    program?.type === 'corporate' && program.price_per_hour != null
-      ? program.duration_hours * program.price_per_hour
-      : program?.type === 'bootcamp'
-        ? program.price_offline ?? program.price_online ?? null
-        : null;
+  // Reset pilihan mode setiap kali program berganti
+  useEffect(() => {
+    setMode('');
+  }, [programId]);
+
+  const lockedPhone = profile?.phone ?? '';
+  const phone = lockedPhone || manualPhone;
+
+  const selectedPrice = useMemo(() => {
+    if (!program) return null;
+    if (program.type === 'corporate') {
+      return program.price_per_hour != null ? program.duration_hours * program.price_per_hour : null;
+    }
+    if (mode === 'offline') return program.price_offline;
+    if (mode === 'online') return program.price_online;
+    return null;
+  }, [program, mode]);
 
   const validateForm = (): string | null => {
     if (!program) {
       return 'Silakan pilih program terlebih dahulu.';
     }
 
-    const trimmedName = fullName.trim();
-    if (!trimmedName) {
-      return 'Silakan isi nama lengkap terlebih dahulu.';
-    }
-    if (trimmedName.length < 2) {
-      return 'Nama lengkap minimal terdiri dari 2 karakter.';
+    if (program.type === 'bootcamp' && !mode) {
+      return 'Silakan pilih metode belajar (Offline atau Online) terlebih dahulu.';
     }
 
-    const cleanPhone = phone.replace(/[\s-]/g, '');
-    if (!cleanPhone) {
-      return 'Silakan isi nomor WhatsApp terlebih dahulu.';
-    }
-    if (!/^(\+62|62|0)8[1-9][0-9]{6,10}$/.test(cleanPhone)) {
-      return 'Nomor WhatsApp tidak valid. Gunakan format yang benar (contoh: 081234567890).';
-    }
-
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      return 'Silakan isi alamat email terlebih dahulu.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      return 'Format email tidak valid (contoh: nama@email.com).';
+    if (!lockedPhone) {
+      const cleanPhone = manualPhone.replace(/[\s-]/g, '');
+      if (!cleanPhone) {
+        return 'Silakan isi nomor WhatsApp terlebih dahulu.';
+      }
+      if (!/^(\+62|62|0)8[1-9][0-9]{6,10}$/.test(cleanPhone)) {
+        return 'Nomor WhatsApp tidak valid. Gunakan format yang benar (contoh: 081234567890).';
+      }
     }
 
     if (!referralSource) {
@@ -97,26 +100,18 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
     const finalSource =
       referralSource === 'Lainnya' ? `Lainnya (${otherSource.trim()})` : referralSource;
 
-    const combinedNotes = [
-      `Sumber info: ${finalSource}`,
-      notes.trim() ? `Catatan: ${notes.trim()}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
-
     setLoading(true);
     try {
       await api('/public/registrations', {
         method: 'POST',
         body: {
           programId: program!.id,
-          fullName: fullName.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
+          ...(program!.type === 'bootcamp' && mode ? { mode } : {}),
+          // nama & email diambil server dari akun yang login; phone hanya dikirim kalau profil belum punya
+          ...(lockedPhone ? {} : { phone: manualPhone.trim() }),
           participantCount: 1,
           referralSource: finalSource,
-          notes: combinedNotes,
-          website,
+          notes: notes.trim() || undefined,
         },
       });
       setDone(true);
@@ -127,6 +122,19 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
     }
   };
 
+  if (authLoading) return null;
+
+  if (!user) {
+    return (
+      <PublicLoginModal
+        onClose={onClose}
+        onSuccess={() => undefined}
+        title="Login untuk Mendaftar"
+        description="Masuk dengan akun Jalur Tumbuh (email & password yang sama dengan Jalur Tumbuh Jobs)."
+      />
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
       <div className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
@@ -134,7 +142,7 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
         <div className="flex shrink-0 items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
           <div>
             <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">Form Pendaftaran</h2>
-            <p className="mt-0.5 text-xs text-slate-500">Tanpa login. Isi data di bawah, tim kami yang akan menghubungi kamu.</p>
+            <p className="mt-0.5 text-xs text-slate-500">Data diri diambil dari akun Jalur Tumbuh kamu. Tim kami yang akan menghubungi kamu.</p>
           </div>
           <button
             type="button"
@@ -155,7 +163,7 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
               </div>
               <h3 className="mt-4 text-xl font-extrabold text-slate-900">Pendaftaran Terkirim</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm text-slate-600">
-                Terima kasih, {fullName}. Tim kami akan menghubungi kamu lewat WhatsApp atau email untuk konfirmasi jadwal dan
+                Terima kasih, {profile?.fullName ?? user.name}. Tim kami akan menghubungi kamu lewat WhatsApp atau email untuk konfirmasi jadwal dan
                 pembayaran.
               </p>
               <button type="button" onClick={onClose} className="btn mt-6">
@@ -192,44 +200,78 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
                 </select>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              {/* Pilihan Offline / Online khusus Bootcamp */}
+              {program?.type === 'bootcamp' && (
                 <div>
                   <label className="label">
-                    Nama Lengkap <span className="text-red-500">*</span>
+                    Pilih Metode Belajar <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    className="input"
-                    placeholder="Nama lengkap kamu"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setMode('offline')}
+                      className={`rounded-xl border px-4 py-3 text-left transition ${
+                        mode === 'offline'
+                          ? 'border-brand-blue bg-blue-50/70 ring-2 ring-brand-blue/20'
+                          : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <p className="text-xs font-semibold text-slate-500">Offline</p>
+                      <p className="mt-0.5 text-sm font-extrabold text-brand-blue">
+                        {rp(program.price_offline)}
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMode('online')}
+                      className={`rounded-xl border px-4 py-3 text-left transition ${
+                        mode === 'online'
+                          ? 'border-brand-blue bg-blue-50/70 ring-2 ring-brand-blue/20'
+                          : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <p className="text-xs font-semibold text-slate-500">Online</p>
+                      <p className="mt-0.5 text-sm font-extrabold text-brand-blue">
+                        {rp(program.price_online)}
+                      </p>
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <label className="label">
-                    No. WhatsApp <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    className="input"
-                    type="tel"
-                    inputMode="tel"
-                    placeholder="081234567890"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                </div>
-              </div>
+              )}
 
-              <div>
-                <label className="label">
-                  Email <span className="text-red-500">*</span>
-                </label>
-                <input
-                  className="input"
-                  type="email"
-                  placeholder="nama@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+              <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                  <Lock className="h-3.5 w-3.5" /> Data akun Jalur Tumbuh
+                </p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="label">Nama Lengkap</label>
+                    <input className="input bg-slate-100 text-slate-600" value={profile?.fullName ?? user.name} readOnly />
+                  </div>
+                  <div>
+                    <label className="label">
+                      No. WhatsApp {!lockedPhone && <span className="text-red-500">*</span>}
+                    </label>
+                    <input
+                      className={`input ${lockedPhone ? 'bg-slate-100 text-slate-600' : ''}`}
+                      type="tel"
+                      inputMode="tel"
+                      placeholder="081234567890"
+                      value={phone}
+                      onChange={(e) => setManualPhone(e.target.value)}
+                      readOnly={!!lockedPhone}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="label">Email</label>
+                  <input className="input bg-slate-100 text-slate-600" value={profile?.email ?? user.email} readOnly />
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  {lockedPhone
+                    ? 'Mau ubah data ini? Perbarui profil kamu di Jalur Tumbuh Jobs.'
+                    : 'Nomor WhatsApp belum ada di profil kamu. Isi sekali di sini, otomatis tersimpan di profil.'}
+                </p>
               </div>
 
               <div>
@@ -275,20 +317,12 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
                 />
               </div>
 
-              {/* Honeypot anti-bot: pengguna asli tidak melihat / mengisi ini */}
-              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                <label>
-                  Website
-                  <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-                </label>
-              </div>
-
-              {program && estimate != null && (
+              {program && selectedPrice != null && (
                 <div className="rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-sm">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Estimasi biaya
+                    Harga {program.type === 'bootcamp' && mode ? `(${mode === 'offline' ? 'Offline' : 'Online'})` : ''}
                   </p>
-                  <p className="text-lg font-extrabold text-brand-blue">{rp(estimate)}</p>
+                  <p className="text-lg font-extrabold text-brand-blue">{rp(selectedPrice)}</p>
                   <p className="text-[11px] text-slate-500">
                     {typeLabel[program.type]} · harga final dikonfirmasi oleh tim kami.
                   </p>

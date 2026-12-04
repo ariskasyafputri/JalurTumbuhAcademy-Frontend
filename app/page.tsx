@@ -93,7 +93,7 @@ export default function HomePage() {
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
                 Pilih Corporate Training untuk kebutuhan perusahaan atau Bootcamp intensif untuk pindah karier. Daftar langsung
-                lewat form, tanpa perlu membuat akun.
+                lewat form dengan akun Jalur Tumbuh kamu, data diri langsung terisi otomatis.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button type="button" onClick={() => openRegister(null)} className="btn px-6 py-3">

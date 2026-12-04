@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Menu, UserCircle, X } from 'lucide-react';
+import { LogIn, LogOut, Menu, UserCircle, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import PublicLoginModal from './PublicLoginModal';
 
 const LINKS = [
   { href: '/#corporate', id: 'corporate', label: 'Corporate Training' },
@@ -18,6 +19,7 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
   const isAdmin = pathname.startsWith(ADMIN_PATH);
 
@@ -30,7 +32,6 @@ export default function Navbar() {
     };
   }, [open]);
 
-  // Deteksi section aktif berdasarkan hash URL dan posisi scroll
   useEffect(() => {
     if (pathname !== '/') {
       setActiveSection('');
@@ -45,7 +46,7 @@ export default function Navbar() {
     }
 
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + 140; // offset tinggi navbar
+      const scrollPosition = window.scrollY + 140;
       let current = '';
 
       for (let i = LINKS.length - 1; i >= 0; i--) {
@@ -63,15 +64,9 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [pathname]);
 
-  // Buka form pendaftaran di halaman awal (halaman awal mendengarkan event ini)
-  const openRegister = () => {
-    if (pathname === '/') window.dispatchEvent(new Event('open-register'));
-    else router.push('/#daftar');
-  };
-
   const handleLogout = () => {
     logout();
-    router.push(ADMIN_PATH);
+    if (isAdmin) router.push(ADMIN_PATH);
   };
 
   return (
@@ -134,9 +129,31 @@ export default function Navbar() {
                 </>
               )
             ) : (
-              <button type="button" onClick={openRegister} className="btn">
-                Daftar Sekarang
-              </button>
+              <>
+                {user ? (
+                  <>
+                    <div className="flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 py-1.5 pl-3 pr-3 text-xs">
+                      <UserCircle className="h-4 w-4 text-brand-blue" />
+                      <span className="max-w-[140px] truncate font-semibold text-slate-800">{user.name}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <LogOut className="h-3.5 w-3.5" /> Keluar
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setLoginOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-brand-blue transition hover:bg-blue-50"
+                  >
+                    <LogIn className="h-3.5 w-3.5" /> Masuk
+                  </button>
+                )}
+              </>
             )}
           </div>
 
@@ -197,21 +214,43 @@ export default function Navbar() {
                     );
                   })}
                 </nav>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    openRegister();
-                  }}
-                  className="btn mt-4 w-full"
-                >
-                  Daftar Sekarang
-                </button>
+
+                {user ? (
+                  <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                    <div className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50/70 px-3.5 py-2.5">
+                      <UserCircle className="h-5 w-5 text-brand-blue" />
+                      <span className="truncate text-xs font-bold text-slate-800">{user.name}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        handleLogout();
+                      }}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-semibold text-rose-600"
+                    >
+                      <LogOut className="h-4 w-4" /> Keluar
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      setLoginOpen(true);
+                    }}
+                    className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white py-2.5 text-sm font-semibold text-brand-blue"
+                  >
+                    <LogIn className="h-4 w-4" /> Masuk Akun Jalur Tumbuh
+                  </button>
+                )}
               </>
             )}
           </div>
         </div>
       )}
+
+      {loginOpen && <PublicLoginModal onClose={() => setLoginOpen(false)} />}
     </>
   );
 }

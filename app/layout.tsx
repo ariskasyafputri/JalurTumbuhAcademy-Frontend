@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar';
 
 export const metadata: Metadata = {
   title: 'Jalur Tumbuh Academy - Corporate Training & Bootcamp',
-  description: 'Program Corporate Training dan Bootcamp untuk meningkatkan skill tim dan kariermu. Daftar langsung tanpa login.',
+  description: 'Program Corporate Training dan Bootcamp untuk meningkatkan skill tim dan kariermu. Daftar mudah dengan akun Jalur Tumbuh.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

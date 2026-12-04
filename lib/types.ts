@@ -1,12 +1,20 @@
 export type ProgramType = 'corporate' | 'bootcamp';
 export type RegStatus = 'new' | 'contacted' | 'confirmed' | 'cancelled';
 export type LearnMode = 'offline' | 'online';
+export type Role = 'candidate' | 'company' | 'admin' | 'super_admin';
 
 export interface User {
   id: number;
   name: string;
   email: string;
-  role: 'admin';
+  role: Role;
+}
+
+/** Data profil dari akun Jalur Tumbuh (users + jobs_candidate_profiles) */
+export interface Profile {
+  fullName: string;
+  email: string;
+  phone: string | null;
 }
 
 export interface Meta {
@@ -35,16 +43,21 @@ export interface Program {
 
 export interface Registration {
   id: number;
+  user_id: number | null;
   program_id: number | null;
   program_name: string;
   program_type: ProgramType;
   full_name: string;
   email: string;
   phone: string;
+  referral_source: string | null;
   participant_count: number;
   mode: LearnMode | null;
   notes: string | null;
   estimated_total: number | null;
+  price_per_hour?: number | null;
+  price_offline?: number | null;
+  price_online?: number | null;
   status: RegStatus;
   admin_notes: string | null;
   created_at: string;

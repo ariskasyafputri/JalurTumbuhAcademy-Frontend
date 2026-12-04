@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { LogIn } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { errMsg } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
@@ -8,39 +8,49 @@ export default function LoginCard() {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [err, setErr] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErr('');
     setLoading(true);
-    setError('');
     try {
-      await login(email, password);
-    } catch (err) {
-      setError(errMsg(err));
+      await login(email, password, 'admin');
+    } catch (e) {
+      setErr(errMsg(e));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <div className="card">
-        <h1 className="text-xl font-extrabold text-brand-dark">Login Admin</h1>
-        <p className="mt-1 text-xs text-slate-500">Khusus pengelola Academy. Pendaftar tidak perlu login.</p>
-        {error && <div className="alert-error mt-4">{error}</div>}
-        <form onSubmit={submit} className="mt-5 space-y-4">
+    <div className="mx-auto max-w-md py-12">
+      <div className="card p-6 sm:p-8">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-brand-blue">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h1 className="mt-4 text-center text-2xl font-extrabold text-slate-900">Admin Academy</h1>
+        <p className="mt-1 text-center text-xs text-slate-500">Halaman khusus pengelola program dan pendaftar.</p>
+
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          {err && <div className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">{err}</div>}
           <div>
             <label className="label">Email</label>
-            <input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div>
             <label className="label">Password</label>
-            <input type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input
+              className="input"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
           <button type="submit" className="btn w-full" disabled={loading}>
-            <LogIn className="mr-2 h-4 w-4" /> {loading ? 'Memproses...' : 'Masuk'}
+            {loading ? 'Masuk...' : 'Masuk'}
           </button>
         </form>
       </div>

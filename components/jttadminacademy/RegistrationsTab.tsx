@@ -14,6 +14,35 @@ const gmailComposeLink = (reg: Registration) => {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(reg.email)}&su=${subject}&body=${body}`;
 };
 
+function renderProgramPrice(r: Registration) {
+  if (r.program_type === 'corporate') {
+    const total =
+      r.estimated_total ??
+      (r.price_per_hour != null && r.duration_hours != null ? r.price_per_hour * r.duration_hours : r.price_per_hour);
+    return <span className="font-semibold text-slate-800">{rp(total)}</span>;
+  }
+
+  // Bootcamp
+  if (r.mode === 'offline') {
+    const harga = r.estimated_total ?? r.price_offline;
+    return <span className="font-semibold text-slate-800">Offline {rp(harga)}</span>;
+  }
+  if (r.mode === 'online') {
+    const harga = r.estimated_total ?? r.price_online;
+    return <span className="font-semibold text-slate-800">Online {rp(harga)}</span>;
+  }
+  if (r.price_offline != null || r.price_online != null) {
+    return (
+      <span className="text-slate-800">
+        <span className="font-semibold">Offline {rp(r.price_offline)}</span>
+        <br />
+        <span className="font-semibold">Online {rp(r.price_online)}</span>
+      </span>
+    );
+  }
+  return <span className="font-semibold text-slate-800">{rp(r.estimated_total)}</span>;
+}
+
 export default function RegistrationsTab({ onChanged }: { onChanged: () => void }) {
   const [rows, setRows] = useState<Registration[]>([]);
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -39,11 +68,10 @@ export default function RegistrationsTab({ onChanged }: { onChanged: () => void 
   }, [q, type, page]);
 
   useEffect(() => {
-    const t = setTimeout(load, 250); // debounce pencarian
+    const t = setTimeout(load, 250);
     return () => clearTimeout(t);
   }, [load]);
 
-  // Filter ketat hanya berdasarkan nama pendaftar atau nama program
   const filteredRows = useMemo(() => {
     const keyword = q.trim().toLowerCase();
     if (!keyword) return rows;
@@ -102,7 +130,7 @@ export default function RegistrationsTab({ onChanged }: { onChanged: () => void 
                 <th className="th">Tanggal</th>
                 <th className="th">Pendaftar</th>
                 <th className="th">Program</th>
-                <th className="th">Estimasi</th>
+                <th className="th">Harga</th>
                 <th className="th text-right">Aksi</th>
               </tr>
             </thead>
@@ -151,7 +179,7 @@ export default function RegistrationsTab({ onChanged }: { onChanged: () => void 
                       <p className="font-semibold text-slate-800">{r.program_name}</p>
                       <p className="text-xs text-slate-500">{typeLabel[r.program_type]}</p>
                     </td>
-                    <td className="td whitespace-nowrap text-xs font-semibold">{rp(r.estimated_total)}</td>
+                    <td className="td whitespace-nowrap text-xs">{renderProgramPrice(r)}</td>
                     <td className="td">
                       <div className="flex justify-end gap-2">
                         <button type="button" className="btn-outline px-2.5 py-1.5 text-xs" onClick={() => setDetail(r)}>
@@ -262,7 +290,8 @@ function DetailModal({ reg, onClose, onSaved }: { reg: Registration; onClose: ()
               </a>
             }
           />
-          <Row label="Estimasi biaya" value={rp(reg.estimated_total)} />
+          <Row label="Dari mana tahu Academy" value={reg.referral_source} />
+          <Row label="Harga" value={renderProgramPrice(reg)} />
           <Row label="Catatan pendaftar" value={reg.notes && <span className="whitespace-pre-wrap">{reg.notes}</span>} />
         </dl>
 
