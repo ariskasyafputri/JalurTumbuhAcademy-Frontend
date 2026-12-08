@@ -83,8 +83,8 @@ export default function Navbar() {
               <Image
                 src="/images/jjt academy.jpeg"
                 alt="Logo Jalurtumbuh"
-                width={180}
-                height={50}
+                width={160}
+                height={30}
                 className="h-12 w-auto rounded-md object-contain mix-blend-multiply"
                 priority
               />
@@ -148,7 +148,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => setLoginOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-brand-blue transition hover:bg-blue-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700"
                   >
                     <LogIn className="h-3.5 w-3.5" /> Masuk
                   </button>
@@ -239,7 +239,7 @@ export default function Navbar() {
                       setOpen(false);
                       setLoginOpen(true);
                     }}
-                    className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white py-2.5 text-sm font-semibold text-brand-blue"
+                    className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-blue py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
                   >
                     <LogIn className="h-4 w-4" /> Masuk Akun Jalur Tumbuh
                   </button>

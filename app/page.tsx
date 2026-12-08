@@ -77,7 +77,10 @@ export default function HomePage() {
   return (
     <div className="w-full bg-white text-slate-800">
       {/* HERO */}
-      <section id="beranda" className="relative flex w-full scroll-mt-16 items-center overflow-hidden border-b border-blue-100 bg-gradient-to-br from-[#EFF6FF] via-[#F7FAFF] to-[#DCEBFF] py-14 sm:py-20 lg:min-h-[calc(100vh-4rem)]">
+      <section
+        id="beranda"
+        className="relative flex w-full scroll-mt-16 items-center overflow-hidden border-b border-blue-100 bg-gradient-to-br from-[#EFF6FF] via-[#F7FAFF] to-[#DCEBFF] py-14 sm:py-20 lg:min-h-[calc(100vh-4rem)]"
+      >
         <div className="pointer-events-none absolute -left-28 -top-28 h-80 w-80 rounded-full bg-sky-200/45 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 right-0 h-96 w-96 rounded-full bg-blue-200/45 blur-3xl" />
 
@@ -89,11 +92,13 @@ export default function HomePage() {
               </span>
               <h1 className="mt-5 text-3xl font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl lg:text-[52px]">
                 Tingkatkan Skill Tim & Kariermu{' '}
-                <span className="bg-gradient-to-r from-brand-blue to-sky-500 bg-clip-text text-transparent">bersama Academy</span>
+                <span className="bg-gradient-to-r from-brand-blue to-sky-500 bg-clip-text text-transparent">
+                  bersama Academy
+                </span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Pilih Corporate Training untuk kebutuhan perusahaan atau Bootcamp intensif untuk pindah karier. Daftar langsung
-                lewat form dengan akun Jalur Tumbuh kamu, data diri langsung terisi otomatis.
+                Pilih Corporate Training untuk kebutuhan perusahaan atau Bootcamp intensif untuk pindah karier. Daftar
+                langsung lewat form dengan akun Jalur Tumbuh kamu, data diri langsung terisi otomatis.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button type="button" onClick={() => openRegister(null)} className="btn px-6 py-3">
@@ -133,7 +138,9 @@ export default function HomePage() {
                     </span>
                     <span className="flex-1">
                       <span className="block text-sm font-bold text-slate-800">Bootcamp</span>
-                      <span className="block text-xs text-slate-500">{bootcamp.length || '-'} program · offline & online</span>
+                      <span className="block text-xs text-slate-500">
+                        {bootcamp.length || '-'} program · offline & online
+                      </span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-blue" />
                   </a>
@@ -162,8 +169,12 @@ export default function HomePage() {
       <section id="corporate" className="scroll-mt-16 bg-white py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="max-w-2xl">
-            <span className="rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold text-brand-blue">Corporate Training SkillUp</span>
-            <h2 className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">Pelatihan untuk Tim & Perusahaan</h2>
+            <span className="rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold text-brand-blue">
+              Corporate Training SkillUp
+            </span>
+            <h2 className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              Pelatihan untuk Tim & Perusahaan
+            </h2>
             <p className="mt-2 text-sm text-slate-500">Pilih paket sesuai kebutuhan tim dan perusahaanmu.</p>
           </div>
 
@@ -191,7 +202,7 @@ export default function HomePage() {
           ) : shownCorporate.length === 0 ? (
             <p className="mt-8 text-sm text-slate-500">Belum ada program Corporate Training.</p>
           ) : (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {shownCorporate.map((p) => {
                 const totalPrice = p.price_per_hour != null ? p.price_per_hour * p.duration_hours : null;
                 const shortDesc = p.description || PROGRAM_DETAILS[p.name]?.description;
@@ -201,18 +212,19 @@ export default function HomePage() {
                     key={p.id}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue hover:shadow-lg hover:shadow-blue-900/10 hover:ring-2 hover:ring-brand-blue/20"
                   >
-                    <div className="h-44 w-full overflow-hidden bg-slate-100">
+                    <div className="h-40 w-full overflow-hidden bg-slate-100">
                       <img
                         src="/images/coding.jpg"
                         alt={p.name}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     </div>
-                    <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-1 flex-col p-4">
                       <div className="flex items-center gap-2 text-[11px] font-semibold text-brand-blue">
-                        <Layers className="h-3.5 w-3.5" /> {p.category || 'Corporate Training'}
+                        <Layers className="h-3.5 w-3.5 shrink-0" />{' '}
+                        <span className="truncate">{p.category || 'Corporate Training'}</span>
                       </div>
-                      <h3 className="mt-2 text-lg font-bold text-slate-900 transition-colors group-hover:text-brand-blue">
+                      <h3 className="mt-2 text-base font-bold text-slate-900 transition-colors group-hover:text-brand-blue">
                         {p.name}
                       </h3>
                       {shortDesc && (
@@ -220,26 +232,30 @@ export default function HomePage() {
                       )}
 
                       <div className="mt-auto pt-4">
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5">
-                            <p className="text-[11px] font-semibold text-slate-500">Durasi</p>
-                            <p className="mt-0.5 flex items-center gap-1.5 text-sm font-bold text-slate-800">
-                              <Clock className="h-3.5 w-3.5 text-brand-blue" /> {p.duration_hours} jam
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-2.5 py-2">
+                            <p className="text-[10px] font-semibold text-slate-500">Durasi</p>
+                            <p className="mt-0.5 flex items-center gap-1 text-xs font-bold text-slate-800">
+                              <Clock className="h-3.5 w-3.5 shrink-0 text-brand-blue" /> {p.duration_hours} jam
                             </p>
                           </div>
-                          <div className="rounded-xl bg-blue-50/70 px-3 py-2.5">
-                            <p className="mt-0.5 text-sm font-bold text-brand-blue">{rp(totalPrice)}</p>
+                          <div className="flex items-center rounded-xl bg-blue-50/70 px-2.5 py-2">
+                            <p className="text-xs font-bold text-brand-blue">{rp(totalPrice)}</p>
                           </div>
                         </div>
 
-                        <div className={`mt-4 grid gap-2 ${SHOW_DETAIL ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                        <div className={`mt-3.5 grid gap-2 ${SHOW_DETAIL ? 'grid-cols-2' : 'grid-cols-1'}`}>
                           {SHOW_DETAIL && (
-                            <button type="button" onClick={() => setDetailProgram(p)} className="btn-outline w-full">
+                            <button
+                              type="button"
+                              onClick={() => setDetailProgram(p)}
+                              className="btn-outline w-full px-2 py-2 text-xs"
+                            >
                               Lihat Detail
                             </button>
                           )}
-                          <button type="button" onClick={() => openRegister(p.id)} className="btn w-full">
-                            Daftar Program
+                          <button type="button" onClick={() => openRegister(p.id)} className="btn w-full px-2 py-2 text-xs">
+                            Daftar
                           </button>
                         </div>
                       </div>
@@ -253,11 +269,16 @@ export default function HomePage() {
       </section>
 
       {/* BOOTCAMP */}
-      <section id="bootcamp" className="scroll-mt-16 border-t border-slate-100 bg-gradient-to-b from-[#F5F9FF] to-white py-14 sm:py-16">
+      <section
+        id="bootcamp"
+        className="scroll-mt-16 border-t border-slate-100 bg-gradient-to-b from-[#F5F9FF] to-white py-14 sm:py-16"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="max-w-2xl">
             <span className="rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold text-brand-blue">Bootcamp</span>
-            <h2 className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">Bootcamp Intensif Teori, Praktik & Final Project</h2>
+            <h2 className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              Bootcamp Intensif Teori, Praktik & Final Project
+            </h2>
             <p className="mt-2 text-sm text-slate-500">Pilih belajar offline atau online (video + Zoom).</p>
           </div>
 
@@ -266,7 +287,7 @@ export default function HomePage() {
           ) : bootcamp.length === 0 ? (
             <p className="mt-8 text-sm text-slate-500">Belum ada program Bootcamp.</p>
           ) : (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {bootcamp.map((p) => {
                 const shortDesc = p.description || PROGRAM_DETAILS[p.name]?.description;
 
@@ -275,52 +296,58 @@ export default function HomePage() {
                     key={p.id}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue hover:shadow-lg hover:shadow-blue-900/10 hover:ring-2 hover:ring-brand-blue/20"
                   >
-                    <div className="h-44 w-full overflow-hidden bg-slate-100">
+                    <div className="h-40 w-full overflow-hidden bg-slate-100">
                       <img
                         src="/images/coding.jpg"
                         alt={p.name}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     </div>
-                    <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-1 flex-col p-4">
                       <div className="flex items-center gap-2 text-[11px] font-semibold text-brand-blue">
-                        <Award className="h-3.5 w-3.5" /> Bootcamp Intensif
+                        <Award className="h-3.5 w-3.5 shrink-0" /> Bootcamp Intensif
                       </div>
-                      <h3 className="mt-2 text-lg font-bold text-slate-900 transition-colors group-hover:text-brand-blue">
+                      <h3 className="mt-2 text-base font-bold text-slate-900 transition-colors group-hover:text-brand-blue">
                         {p.name}
                       </h3>
                       {shortDesc && (
                         <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">{shortDesc}</p>
                       )}
                       <div className="mt-auto pt-3">
-                        <ul className="space-y-1.5 text-sm text-slate-600">
+                        <ul className="space-y-1.5 text-xs text-slate-600">
                           <li className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-slate-400" /> {p.duration_hours} jam teori & praktik
+                            <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" /> {p.duration_hours} jam teori &
+                            praktik
                           </li>
                           {p.final_project_hours ? (
                             <li className="flex items-center gap-2">
-                              <Laptop className="h-4 w-4 text-slate-400" /> {p.final_project_hours} jam final project
+                              <Laptop className="h-3.5 w-3.5 shrink-0 text-slate-400" /> {p.final_project_hours} jam
+                              final project
                             </li>
                           ) : null}
                         </ul>
-                        <div className="mt-4 grid grid-cols-2 gap-2.5">
-                          <div className="rounded-xl bg-blue-50/60 px-3 py-2.5">
-                            <p className="text-[11px] font-semibold text-slate-500">Offline</p>
-                            <p className="text-sm font-bold text-brand-blue">{rp(p.price_offline)}</p>
+                        <div className="mt-3.5 grid grid-cols-2 gap-2">
+                          <div className="rounded-xl bg-blue-50/60 px-2.5 py-2">
+                            <p className="text-[10px] font-semibold text-slate-500">Offline</p>
+                            <p className="text-xs font-bold text-brand-blue">{rp(p.price_offline)}</p>
                           </div>
-                          <div className="rounded-xl bg-blue-50/60 px-3 py-2.5">
-                            <p className="text-[11px] font-semibold text-slate-500">Online</p>
-                            <p className="text-sm font-bold text-brand-blue">{rp(p.price_online)}</p>
+                          <div className="rounded-xl bg-blue-50/60 px-2.5 py-2">
+                            <p className="text-[10px] font-semibold text-slate-500">Online</p>
+                            <p className="text-xs font-bold text-brand-blue">{rp(p.price_online)}</p>
                           </div>
                         </div>
-                        <div className={`mt-4 grid gap-2 ${SHOW_DETAIL ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                        <div className={`mt-3.5 grid gap-2 ${SHOW_DETAIL ? 'grid-cols-2' : 'grid-cols-1'}`}>
                           {SHOW_DETAIL && (
-                            <button type="button" onClick={() => setDetailProgram(p)} className="btn-outline w-full">
+                            <button
+                              type="button"
+                              onClick={() => setDetailProgram(p)}
+                              className="btn-outline w-full px-2 py-2 text-xs"
+                            >
                               Lihat Detail
                             </button>
                           )}
-                          <button type="button" onClick={() => openRegister(p.id)} className="btn w-full">
-                            Daftar Bootcamp
+                          <button type="button" onClick={() => openRegister(p.id)} className="btn w-full px-2 py-2 text-xs">
+                            Daftar
                           </button>
                         </div>
                       </div>
@@ -338,9 +365,15 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 text-center sm:px-6 md:flex-row md:text-left lg:px-10">
           <div>
             <h2 className="text-2xl font-extrabold text-white">Siap tingkatkan skill bersama kami?</h2>
-            <p className="mt-1 text-sm text-blue-100">Kirim pendaftaran sekarang, tim kami akan segera menghubungi kamu.</p>
+            <p className="mt-1 text-sm text-blue-100">
+              Kirim pendaftaran sekarang, tim kami akan segera menghubungi kamu.
+            </p>
           </div>
-          <button type="button" onClick={() => openRegister(null)} className="rounded-xl bg-white px-6 py-3 text-sm font-bold text-brand-blue shadow-sm transition hover:bg-blue-50">
+          <button
+            type="button"
+            onClick={() => openRegister(null)}
+            className="rounded-xl bg-white px-6 py-3 text-sm font-bold text-brand-blue shadow-sm transition hover:bg-blue-50"
+          >
             Daftar Sekarang
           </button>
         </div>
