@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { AlertCircle, CheckCircle2, Lock, Send, X } from 'lucide-react';
 import { api, errMsg } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -28,7 +29,6 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
   const [programId, setProgramId] = useState<string>(initialProgramId ? String(initialProgramId) : '');
   const [mode, setMode] = useState<LearnMode | ''>('');
   const { user, profile, loading: authLoading } = useAuth();
-  // Nomor WA hanya bisa diisi manual kalau akun belum punya nomor di profil Jalur Tumbuh
   const [manualPhone, setManualPhone] = useState('');
   const [referralSource, setReferralSource] = useState('');
   const [otherSource, setOtherSource] = useState('');
@@ -41,7 +41,6 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
   const corporate = programs.filter((p) => p.type === 'corporate');
   const bootcamp = programs.filter((p) => p.type === 'bootcamp');
 
-  // Reset pilihan mode setiap kali program berganti
   useEffect(() => {
     setMode('');
   }, [programId]);
@@ -107,7 +106,6 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
         body: {
           programId: program!.id,
           ...(program!.type === 'bootcamp' && mode ? { mode } : {}),
-          // nama & email diambil server dari akun yang login; phone hanya dikirim kalau profil belum punya
           ...(lockedPhone ? {} : { phone: manualPhone.trim() }),
           participantCount: 1,
           referralSource: finalSource,
@@ -166,9 +164,14 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
                 Terima kasih, {profile?.fullName ?? user.name}. Tim kami akan menghubungi kamu lewat WhatsApp atau email untuk konfirmasi jadwal dan
                 pembayaran.
               </p>
-              <button type="button" onClick={onClose} className="btn mt-6">
-                Tutup
-              </button>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link href="/registrations" onClick={onClose} className="btn px-5 py-2.5 text-sm">
+                  Lihat Riwayat Pendaftaran
+                </Link>
+                <button type="button" onClick={onClose} className="btn-outline px-5 py-2.5 text-sm">
+                  Tutup
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="space-y-4">
@@ -200,7 +203,6 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
                 </select>
               </div>
 
-              {/* Pilihan Offline / Online khusus Bootcamp */}
               {program?.type === 'bootcamp' && (
                 <div>
                   <label className="label">
@@ -338,7 +340,6 @@ export default function RegisterModal({ programs, initialProgramId, onClose }: P
         </div>
       </div>
 
-      {/* Pop-up Peringatan / Validasi */}
       {popupMessage && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-[1px]"

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogIn, LogOut, Menu, UserCircle, X } from 'lucide-react';
+import { ClipboardList, LogIn, LogOut, Menu, UserCircle, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import PublicLoginModal from './PublicLoginModal';
 
@@ -73,7 +73,7 @@ export default function Navbar() {
     <>
       <header className="fixed left-0 right-0 top-0 z-50 h-16 w-full border-b border-blue-200/70 bg-gradient-to-r from-[#F0F7FF]/95 via-white/95 to-[#EBF4FF]/95 shadow-sm shadow-blue-900/5 backdrop-blur-md">
         <div className="h-[3px] w-full bg-gradient-to-r from-sky-400 via-brand-blue to-blue-600" />
-        <div className="mx-auto flex h-[calc(100%-3px)] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-[calc(100%-3px)] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-8">
             <Link
               href={isAdmin ? ADMIN_PATH : '/'}
@@ -108,6 +108,18 @@ export default function Navbar() {
                     </Link>
                   );
                 })}
+                {user && (
+                  <Link
+                    href="/registrations"
+                    className={`rounded-xl px-4 py-2 text-sm transition ${
+                      pathname === '/registrations'
+                        ? 'bg-white font-semibold text-brand-blue shadow-sm ring-1 ring-blue-100'
+                        : 'font-medium text-slate-600 hover:bg-white/80 hover:text-brand-blue'
+                    }`}
+                  >
+                    Riwayat Pendaftaran
+                  </Link>
+                )}
               </nav>
             )}
           </div>
@@ -213,6 +225,19 @@ export default function Navbar() {
                       </Link>
                     );
                   })}
+                  {user && (
+                    <Link
+                      href="/registrations"
+                      onClick={() => setOpen(false)}
+                      className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm transition ${
+                        pathname === '/registrations'
+                          ? 'bg-blue-50/80 font-semibold text-brand-blue'
+                          : 'font-medium text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <ClipboardList className="h-4 w-4" /> Riwayat Pendaftaran
+                    </Link>
+                  )}
                 </nav>
 
                 {user ? (
